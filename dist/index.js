@@ -53,7 +53,7 @@ function o(e) {
 		return b().flatMap(({ id: e }) => t.has(e) && !d.has(e) ? [e] : []);
 	}, S = async () => e.project.isKeptOnThisComputer() ? !0 : await e.ui.confirmDialog({
 		title: l("Keep this project's catalogue on this computer?"),
-		message: l("The catalogue holds your ratings and edits, and it is in the folder with the photos, so it goes away with the drive. To open “{name}” without the drive, Safelight needs to keep the catalogue on this computer from now on. The photos stay where they are. Ratings and edits you make here are no longer saved in the folder, so another computer that opens it won't see them. You can't switch back later.", { name: i.getState().name }),
+		message: l("The catalogue holds your ratings and edits, and it is in the folder with the photos, so it goes away with the drive. To open “{name}” without the drive, Safelight needs to keep the catalogue on this computer from now on. The photos stay where they are. Ratings and edits you make here are no longer saved in the folder, so another computer that opens it won't see them. You can move the catalogue back to the folder later, from this panel.", { name: i.getState().name }),
 		confirmLabel: l("Keep it here and make copies")
 	}) && await e.project.keepOnThisComputer(), C = ({ failed: e, full: t }) => t ? l("The disk is full. The copies made so far are kept.") : e.length > 0 ? l("{count} photos couldn't be copied.", { count: e.length }) : null, w = i.getState().root, T = n.getState().photos.length, E = [i.subscribe((e, t) => {
 		(e.root !== t.root || e.opening !== t.opening) && (e.root !== w && !e.opening && (w = e.root, f || g({ note: null })), e.opening || y());
@@ -138,7 +138,7 @@ function l(e) {
 //#endregion
 //#region src/Panel.tsx
 function u({ copies: e }) {
-	let { Button: n, List: r, ListRow: i, ProgressBar: a, Row: o, Section: l, Stack: u, Text: d } = c.ui, { useCatalogStore: f, useProjectStore: p } = c.stores, m = c.i18n.useT(), { list: h, run: g, only: _, note: v } = s.useSyncExternalStore(e.subscribe, e.state), y = p((e) => e.root !== null), b = c.project.useFolderAway(), x = f((e) => e.photos), S = e.lacking(c.catalog.useTargetPhotos().map((e) => e.id)), C = e.allLacking(), w = x.filter((e) => !e.copyOf && c.library.isRawName(e.filename)), T = new Set(h?.ids ?? []), E = w.filter((e) => T.has(e.id)).length, D = b ? m("The project's folder isn't there. Connect its drive to make copies.") : null, O = (t) => D ?? (t === 0 ? m("Every RAW here has a copy.") : m("Keeps a small copy of {count} photos on this computer, about {size}. Develop uses it while the drive is unplugged.", {
+	let { Button: n, List: r, ListRow: i, ProgressBar: a, Row: o, Section: l, Stack: u, Text: d } = c.ui, { useCatalogStore: f, useProjectStore: p } = c.stores, m = c.i18n.useT(), { list: h, run: g, only: _, note: v } = s.useSyncExternalStore(e.subscribe, e.state), y = p((e) => e.root !== null), b = c.project.useFolderAway(), x = c.project.useKeptOnThisComputer(), S = c.library.useSources().some((e) => e.open), C = f((e) => e.photos), w = e.lacking(c.catalog.useTargetPhotos().map((e) => e.id)), T = e.allLacking(), E = C.filter((e) => !e.copyOf && c.library.isRawName(e.filename)), D = new Set(h?.ids ?? []), O = E.filter((e) => D.has(e.id)).length, k = b ? m("The project's folder isn't there. Connect its drive to make copies.") : null, A = (t) => k ?? (t === 0 ? m("Every RAW here has a copy.") : m("Keeps a small copy of {count} photos on this computer, about {size}. Develop uses it while the drive is unplugged.", {
 		count: t,
 		size: e.estimate(t)
 	}));
@@ -154,11 +154,11 @@ function u({ copies: e }) {
 	}, /* @__PURE__ */ s.createElement(u, { gap: 8 }, /* @__PURE__ */ s.createElement(r, { ariaLabel: m("Offline copies") }, /* @__PURE__ */ s.createElement(i, {
 		label: m("With a copy"),
 		detail: m("{copied} of {total}", {
-			copied: E,
-			total: w.length
+			copied: O,
+			total: E.length
 		}),
 		selected: _,
-		disabled: E === 0,
+		disabled: O === 0,
 		onClick: () => e.setOnly(!_),
 		title: m(_ ? "Show every photo" : "Show only the photos that have a copy")
 	})), h !== null && h.count > 0 && /* @__PURE__ */ s.createElement(d, { tone: "secondary" }, m("{size} on this computer", { size: t(h.bytes) })), g ? /* @__PURE__ */ s.createElement(u, { gap: 6 }, /* @__PURE__ */ s.createElement(a, {
@@ -174,16 +174,23 @@ function u({ copies: e }) {
 	}, m("Stop")))) : /* @__PURE__ */ s.createElement(u, { gap: 6 }, /* @__PURE__ */ s.createElement(n, {
 		size: "sm",
 		full: !0,
-		disabled: b || S.length === 0,
-		onClick: () => void e.make(S),
-		title: O(S.length)
+		disabled: b || w.length === 0,
+		onClick: () => void e.make(w),
+		title: A(w.length)
 	}, m("Copy selected photos")), /* @__PURE__ */ s.createElement(n, {
 		size: "sm",
 		full: !0,
-		disabled: b || C.length === 0,
-		onClick: () => void e.make(C),
-		title: O(C.length)
-	}, m("Copy all photos"))), v && /* @__PURE__ */ s.createElement(d, { tone: "secondary" }, v))), h !== null && h.elsewhere.count > 0 && /* @__PURE__ */ s.createElement(l, {
+		disabled: b || T.length === 0,
+		onClick: () => void e.make(T),
+		title: A(T.length)
+	}, m("Copy all photos"))), v && /* @__PURE__ */ s.createElement(d, { tone: "secondary" }, v), x && !S && /* @__PURE__ */ s.createElement(n, {
+		variant: "ghost",
+		size: "sm",
+		full: !0,
+		disabled: b || g !== null,
+		onClick: () => void c.project.moveCatalogueToFolder(),
+		title: m(b ? "The project's folder isn't there. Connect its drive to move the catalogue back." : "Keeps this project's ratings and edits in the folder with its photos again, with what you did here. The project then no longer opens without its drive, and its copies are removed.")
+	}, m("Move the catalogue back…")))), h !== null && h.elsewhere.count > 0 && /* @__PURE__ */ s.createElement(l, {
 		title: m("Other projects"),
 		right: /* @__PURE__ */ s.createElement(n, {
 			variant: "ghost",

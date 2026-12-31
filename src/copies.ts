@@ -107,7 +107,7 @@ export function createCopies(api: SafelightAPI): Copies {
     const agreed = await api.ui.confirmDialog({
       title: t("Keep this project's catalogue on this computer?"),
       message: t(
-        "The catalogue holds your ratings and edits, and it is in the folder with the photos, so it goes away with the drive. To open “{name}” without the drive, Safelight needs to keep the catalogue on this computer from now on. The photos stay where they are. Ratings and edits you make here are no longer saved in the folder, so another computer that opens it won't see them. You can't switch back later.",
+        "The catalogue holds your ratings and edits, and it is in the folder with the photos, so it goes away with the drive. To open “{name}” without the drive, Safelight needs to keep the catalogue on this computer from now on. The photos stay where they are. Ratings and edits you make here are no longer saved in the folder, so another computer that opens it won't see them. You can move the catalogue back to the folder later, from this panel.",
         { name: useProjectStore.getState().name },
       ),
       confirmLabel: t("Keep it here and make copies"),

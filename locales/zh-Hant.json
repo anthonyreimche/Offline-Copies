@@ -25,7 +25,7 @@
   "Remove the offline copies of every project": "移除所有專案的離線副本",
   "{count} copies, {size}": "{count} 個副本，{size}",
   "Keep this project's catalogue on this computer?": "將此專案的目錄保存在這台電腦上？",
-  "The catalogue holds your ratings and edits, and it is in the folder with the photos, so it goes away with the drive. To open “{name}” without the drive, Safelight needs to keep the catalogue on this computer from now on. The photos stay where they are. Ratings and edits you make here are no longer saved in the folder, so another computer that opens it won't see them. You can't switch back later.": "目錄中保存著您的評分和編輯，它與相片在同一個資料夾中，因此會隨硬碟一起中斷連線。要在沒有硬碟時開啟「{name}」，Safelight 需要從現在起將目錄保存在這台電腦上。相片仍留在原處。您在這裡所做的評分和編輯不再儲存到該資料夾，因此其他電腦開啟該資料夾時看不到它們。之後無法改回。",
+  "The catalogue holds your ratings and edits, and it is in the folder with the photos, so it goes away with the drive. To open “{name}” without the drive, Safelight needs to keep the catalogue on this computer from now on. The photos stay where they are. Ratings and edits you make here are no longer saved in the folder, so another computer that opens it won't see them. You can move the catalogue back to the folder later, from this panel.": "目錄中保存著您的評分和編輯，它與相片在同一個資料夾中，因此會隨硬碟一起中斷連線。要在沒有硬碟時開啟「{name}」，Safelight 需要從現在起將目錄保存在這台電腦上。相片仍留在原處。您在這裡所做的評分和編輯不再儲存到該資料夾，因此其他電腦開啟該資料夾時看不到它們。之後您可以在此面板中將目錄移回該資料夾。",
   "Keep it here and make copies": "保存在這裡並建立副本",
   "The disk is full. The copies made so far are kept.": "磁碟已滿。已建立的副本會保留。",
   "{count} photos couldn't be copied.": "{count} 張相片無法複製。",
@@ -34,5 +34,8 @@
   "Removes {count} copies and frees {size}. Your photos, ratings and edits stay. Without the copies, these photos can only be edited while their folder is there.": "將移除 {count} 個副本並釋放 {size}。您的相片、評分和編輯會保留。沒有副本時，這些相片只有在其資料夾可用時才能編輯。",
   "Remove every project's offline copies?": "移除所有專案的離線副本？",
   "Removes {count} copies of all your projects, this one included, and frees {size}. Your photos, ratings and edits stay.": "將移除您所有專案（包括此專案）的 {count} 個副本並釋放 {size}。您的相片、評分和編輯會保留。",
-  "Remove copies": "移除副本"
+  "Remove copies": "移除副本",
+  "Move the catalogue back…": "移回目錄…",
+  "The project's folder isn't there. Connect its drive to move the catalogue back.": "專案的資料夾不在。請連接其硬碟以移回目錄。",
+  "Keeps this project's ratings and edits in the folder with its photos again, with what you did here. The project then no longer opens without its drive, and its copies are removed.": "將此專案的評分和編輯（包括您在這裡所做的）重新保存在相片所在的資料夾中。此後，沒有硬碟時專案不再能開啟，其副本也會被移除。"
 }

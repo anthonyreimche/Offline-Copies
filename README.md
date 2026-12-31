@@ -18,8 +18,13 @@ A project's catalogue, which holds its ratings and edits, is normally in the fol
 
 - Safelight copies the catalogue, its history and its previews. The one in the folder is left as it is and no longer updated.
 - **Another computer that opens the same drive won't see the edits you make here.** If you work on one drive from two computers, use this on only one of them.
-- You can't switch a project back.
-- The catalogue is found by the folder's path. If the drive comes back under another letter, give it its old letter again before you open the project.
+- A drive that comes back under another letter is recognized. When Safelight can't tell the folder from a copy of it on another drive, it asks.
+
+### Moving it back
+
+**Move the catalogue back…**, at the bottom of the panel or under **Preferences ▸ Previews**, puts the catalogue in the folder again, with what you did here. The project then needs its drive to open, and its copies are removed.
+
+Before it changes anything, Safelight shows what changed on this computer and, if another computer used the folder meanwhile, what changed there. Both are kept. For a photo changed in both places, you choose whose changes it keeps. Both catalogues are also kept as they were, so you can go back to either.
 
 ## What a copy holds
 

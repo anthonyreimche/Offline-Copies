@@ -60,7 +60,7 @@ async function shownKeys(): Promise<Set<string>> {
   rig.say.confirm = false;
   await press("Remove all");
   await press("Remove everything");
-  await act(async () => rig.project.setState({ folderAway: true }));
+  await act(async () => rig.project.setState({ folderAway: true, keptOnThisComputer: true }));
   rig.asked.forEach((key) => keys.add(key));
   return keys;
 }

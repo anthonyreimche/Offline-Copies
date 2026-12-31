@@ -14,6 +14,8 @@ export function CopiesPanel({ copies }: { copies: Copies }) {
   const { list, run, only, note } = React.useSyncExternalStore(copies.subscribe, copies.state);
   const open = useProjectStore((s) => s.root !== null);
   const away = api.project.useFolderAway();
+  const kept = api.project.useKeptOnThisComputer();
+  const fromSource = api.library.useSources().some((source) => source.open);
   const photos = useCatalogStore((s) => s.photos);
   const selected = copies.lacking(api.catalog.useTargetPhotos().map((photo) => photo.id));
   const missing = copies.allLacking();
@@ -97,6 +99,22 @@ export function CopiesPanel({ copies }: { copies: Copies }) {
                 </Stack>
               )}
               {note && <Text tone="secondary">{note}</Text>}
+              {kept && !fromSource && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  full
+                  disabled={away || run !== null}
+                  onClick={() => void api.project.moveCatalogueToFolder()}
+                  title={
+                    away
+                      ? t("The project's folder isn't there. Connect its drive to move the catalogue back.")
+                      : t("Keeps this project's ratings and edits in the folder with its photos again, with what you did here. The project then no longer opens without its drive, and its copies are removed.")
+                  }
+                >
+                  {t("Move the catalogue back…")}
+                </Button>
+              )}
             </Stack>
           </Section>
         )}

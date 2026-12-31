@@ -31,7 +31,7 @@
     "other": "{count} Kopien, {size}"
   },
   "Keep this project's catalogue on this computer?": "Katalog dieses Projekts auf diesem Computer aufbewahren?",
-  "The catalogue holds your ratings and edits, and it is in the folder with the photos, so it goes away with the drive. To open “{name}” without the drive, Safelight needs to keep the catalogue on this computer from now on. The photos stay where they are. Ratings and edits you make here are no longer saved in the folder, so another computer that opens it won't see them. You can't switch back later.": "Der Katalog enthält Ihre Bewertungen und Bearbeitungen und liegt im Ordner bei den Fotos, ist also mit dem Laufwerk weg. Um „{name}“ ohne das Laufwerk zu öffnen, muss Safelight den Katalog ab jetzt auf diesem Computer aufbewahren. Die Fotos bleiben, wo sie sind. Bewertungen und Bearbeitungen, die Sie hier vornehmen, werden nicht mehr im Ordner gespeichert. Ein anderer Computer, der ihn öffnet, sieht sie also nicht. Das lässt sich später nicht zurücknehmen.",
+  "The catalogue holds your ratings and edits, and it is in the folder with the photos, so it goes away with the drive. To open “{name}” without the drive, Safelight needs to keep the catalogue on this computer from now on. The photos stay where they are. Ratings and edits you make here are no longer saved in the folder, so another computer that opens it won't see them. You can move the catalogue back to the folder later, from this panel.": "Der Katalog enthält Ihre Bewertungen und Bearbeitungen und liegt im Ordner bei den Fotos, ist also mit dem Laufwerk weg. Um „{name}“ ohne das Laufwerk zu öffnen, muss Safelight den Katalog ab jetzt auf diesem Computer aufbewahren. Die Fotos bleiben, wo sie sind. Bewertungen und Bearbeitungen, die Sie hier vornehmen, werden nicht mehr im Ordner gespeichert. Ein anderer Computer, der ihn öffnet, sieht sie also nicht. Sie können den Katalog später über dieses Bedienfeld zurück in den Ordner verschieben.",
   "Keep it here and make copies": "Hier aufbewahren und Kopien erstellen",
   "The disk is full. The copies made so far are kept.": "Der Datenträger ist voll. Bereits erstellte Kopien bleiben erhalten.",
   "{count} photos couldn't be copied.": {
@@ -49,5 +49,8 @@
     "one": "Entfernt {count} Kopie aus allen Projekten, dieses eingeschlossen, und gibt {size} frei. Ihre Fotos, Bewertungen und Bearbeitungen bleiben erhalten.",
     "other": "Entfernt {count} Kopien aus allen Projekten, dieses eingeschlossen, und gibt {size} frei. Ihre Fotos, Bewertungen und Bearbeitungen bleiben erhalten."
   },
-  "Remove copies": "Kopien entfernen"
+  "Remove copies": "Kopien entfernen",
+  "Move the catalogue back…": "Katalog zurückverschieben…",
+  "The project's folder isn't there. Connect its drive to move the catalogue back.": "Der Ordner des Projekts ist nicht da. Schließen Sie sein Laufwerk an, um den Katalog zurückzuverschieben.",
+  "Keeps this project's ratings and edits in the folder with its photos again, with what you did here. The project then no longer opens without its drive, and its copies are removed.": "Bewahrt die Bewertungen und Bearbeitungen dieses Projekts wieder im Ordner bei seinen Fotos auf, samt dem, was Sie hier gemacht haben. Das Projekt lässt sich dann ohne sein Laufwerk nicht mehr öffnen, und seine Kopien werden entfernt."
 }

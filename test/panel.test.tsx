@@ -110,6 +110,23 @@ describe("the panel", () => {
     expect(button("Copy all photos").title).toMatch(/Connect its drive/);
   });
 
+  it("moves a kept catalogue back to the folder, and offers it no more", async () => {
+    const rig = await setup((r) => r.openProject(["a.NEF"]));
+    await press("Move the catalogue back…");
+    expect(rig.project.getState().keptOnThisComputer).toBe(false);
+    expect(screen.queryByRole("button", { name: "Move the catalogue back…" })).toBeNull();
+  });
+
+  it("doesn't offer it for a catalogue in the folder or a library source's, and waits for the folder", async () => {
+    const rig = await setup((r) => r.openProject(["a.NEF"], { kept: false }));
+    expect(screen.queryByRole("button", { name: "Move the catalogue back…" })).toBeNull();
+    await act(async () => rig.openProject(["a.NEF"], { away: true }));
+    expect(button("Move the catalogue back…").disabled).toBe(true);
+    rig.sources.push({ id: "s", name: "Server", extensionId: "x", open: true });
+    await act(async () => rig.openProject(["a.NEF"]));
+    expect(screen.queryByRole("button", { name: "Move the catalogue back…" })).toBeNull();
+  });
+
   it("removes every copy of the project once agreed", async () => {
     const rig = await setup((r) => {
       r.openProject(["a.NEF", "b.NEF"]);
@@ -156,7 +173,7 @@ describe("keeping the catalogue on this computer", () => {
     });
     await press("Copy all photos");
     expect(rig.confirms).toHaveLength(1);
-    expect(rig.confirms[0].message).toMatch(/“Shoot”.*another computer.*can't switch back/s);
+    expect(rig.confirms[0].message).toMatch(/“Shoot”.*another computer.*move the catalogue back/s);
     expect(rig.project.getState().keptOnThisComputer).toBe(false);
     expect(rig.made).toEqual([]);
 

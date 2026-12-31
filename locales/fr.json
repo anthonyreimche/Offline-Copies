@@ -31,7 +31,7 @@
     "other": "{count} copies, {size}"
   },
   "Keep this project's catalogue on this computer?": "Conserver le catalogue de ce projet sur cet ordinateur ?",
-  "The catalogue holds your ratings and edits, and it is in the folder with the photos, so it goes away with the drive. To open “{name}” without the drive, Safelight needs to keep the catalogue on this computer from now on. The photos stay where they are. Ratings and edits you make here are no longer saved in the folder, so another computer that opens it won't see them. You can't switch back later.": "Le catalogue contient vos notes et vos retouches. Il se trouve dans le dossier des photos et part donc avec le disque. Pour ouvrir « {name} » sans le disque, Safelight doit désormais conserver le catalogue sur cet ordinateur. Les photos restent où elles sont. Les notes et retouches faites ici ne sont plus enregistrées dans le dossier : un autre ordinateur qui l'ouvre ne les verra pas. Vous ne pourrez pas revenir en arrière.",
+  "The catalogue holds your ratings and edits, and it is in the folder with the photos, so it goes away with the drive. To open “{name}” without the drive, Safelight needs to keep the catalogue on this computer from now on. The photos stay where they are. Ratings and edits you make here are no longer saved in the folder, so another computer that opens it won't see them. You can move the catalogue back to the folder later, from this panel.": "Le catalogue contient vos notes et vos retouches. Il se trouve dans le dossier des photos et part donc avec le disque. Pour ouvrir « {name} » sans le disque, Safelight doit désormais conserver le catalogue sur cet ordinateur. Les photos restent où elles sont. Les notes et retouches faites ici ne sont plus enregistrées dans le dossier : un autre ordinateur qui l'ouvre ne les verra pas. Vous pourrez remettre le catalogue dans le dossier plus tard, depuis ce panneau.",
   "Keep it here and make copies": "Le conserver ici et créer les copies",
   "The disk is full. The copies made so far are kept.": "Le disque est plein. Les copies déjà créées sont conservées.",
   "{count} photos couldn't be copied.": {
@@ -49,5 +49,8 @@
     "one": "Supprime {count} copie de tous vos projets, celui-ci compris, et libère {size}. Vos photos, notes et retouches sont conservées.",
     "other": "Supprime {count} copies de tous vos projets, celui-ci compris, et libère {size}. Vos photos, notes et retouches sont conservées."
   },
-  "Remove copies": "Supprimer les copies"
+  "Remove copies": "Supprimer les copies",
+  "Move the catalogue back…": "Remettre le catalogue…",
+  "The project's folder isn't there. Connect its drive to move the catalogue back.": "Le dossier du projet n'est pas là. Branchez son disque pour remettre le catalogue.",
+  "Keeps this project's ratings and edits in the folder with its photos again, with what you did here. The project then no longer opens without its drive, and its copies are removed.": "Conserve de nouveau les notes et les retouches de ce projet dans le dossier de ses photos, avec ce que vous avez fait ici. Le projet ne s'ouvre alors plus sans son disque, et ses copies sont supprimées."
 }

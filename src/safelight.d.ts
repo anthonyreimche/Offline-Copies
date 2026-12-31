@@ -323,11 +323,20 @@ export interface CatalogPhoto {
      *  Safelight 3.3.1. */
     fileReading?: number;
     /** Names the contents of the photo's file, and moves when the file is read
-     *  again (Re-import, api.library.importInPlace) with others in it, or opens at
-     *  another size (file-revision.ts): decoded pixels, and anything an extension
-     *  works out from them, are out of date then. Undefined until the first of
-     *  these. Needs Safelight 3.3.1. */
+     *  again (Re-import, api.library.importInPlace, or an open that finds it saved
+     *  since) with others in it, or opens at another size (file-revision.ts):
+     *  decoded pixels are out of date then. Undefined until the first of these. For
+     *  what is costly to make again, keep api.catalog.contentsRevision(photo)
+     *  instead. Needs Safelight 3.3.1. */
     fileRevision?: string;
+    /** When the photo's file was last written, as of its last read (ms since the
+     *  epoch): an open that finds it at another time looks whether it changed.
+     *  Undefined on a photo from before 3.3.1, one whose file an open found at
+     *  another size and nothing has read yet, and a library source's. */
+    fileModified?: number;
+    /** A hash of what the file held at that read, when it was read whole
+     *  (hashContents), so a file with a new time alone isn't taken for changed. */
+    fileHash?: string;
     /** Set on a library source's photo: the key the source names it by, which
      *  follows it through renamed albums and names (see library-sources.ts). */
     sourceKey?: string;
@@ -1939,8 +1948,8 @@ export interface ProcessingStageContribution {
      *  It runs once per photo per render, before the photo is drawn. Every stage
      *  of a render is handed the same `input` for a photo, so stages that share a
      *  result (one lens profile behind several stages) can keep it, keyed by the
-     *  input. A render it begins of the same photo draws the bag it is handed
-     *  without asking again. Nothing it returns is stored, and the photo open in
+     *  input. A render of the same photo that it begins through your `api` draws
+     *  the bag it is handed without asking again. Nothing it returns is stored, and the photo open in
      *  Develop draws the values its extension works out there instead, except in
      *  an `slu` frame. Needs Safelight 3.2.10; older builds ignore it. */
     computeUniforms?(input: ComputeUniformsInput): Record<string, UniformValue> | null | undefined | Promise<Record<string, UniformValue> | null | undefined>;
@@ -3760,7 +3769,8 @@ export interface SafelightAPI {
          *  `options.paramBag` is merged over each photo's own extension-stage
          *  params for this render only. The render runs the registered export
          *  processors unless `options.processors` is false; a render of the same
-         *  photo started from inside its export processors runs none either way.
+         *  photo that your own export processor starts while it works on it runs
+         *  none either way.
          *  A `signal` in `options` stops the render once it fires, partway through
          *  a photo too (from Safelight 3.2.10), with the photos finished by then.
          *  Returns one entry per input, in
@@ -3897,6 +3907,16 @@ export interface SafelightAPI {
          *  colorSpaceConversion: "none", imageOrientation: "none" })` to read it as
          *  the camera wrote it (since 3.2.8). */
         embeddedPreview(photoId: string): Promise<Blob | null>;
+        /** Whether a photo's file still holds what a result was made from. Keep what
+         *  this returns, undefined included, with anything costly you make from a
+         *  photo's pixels (a model's mask, an analysis); once it returns something
+         *  else for the photo, another program has saved other contents over the file
+         *  and the result is out of date. It stays the same for a file only read
+         *  again, moved or, as far as Safelight can tell, given a new date, so little
+         *  is made twice from the same pixels. A virtual copy gives its original's. A turn or an edit doesn't
+         *  move it. Undefined for a file that never changed since its import. Needs
+         *  Safelight 3.3.1. */
+        contentsRevision(photo: Pick<CatalogPhoto, "fileRevision">): string | undefined;
         /** The Library's photo right-click menu, for a surface that lists photos.
          *  Wire `onContextMenu` to each cell and render `overlays` inside the
          *  surface; the menu carries the built-in actions (open, rename, copy/paste
@@ -4056,8 +4076,13 @@ export interface SafelightAPI {
          *  written there fails (an export stops with the reason), and that is when
          *  to offer another folder. Rejects when Safelight can't read its record
          *  of kept folders just now (another program holds the file); try again
-         *  later. Uninstalling the extension forgets its kept folders. */
-        openKeptDirectory(token: string): Promise<KeptDirectory>;
+         *  later. Uninstalling the extension forgets its kept folders.
+         *  With `toRead` you are only going to read it (a folder you watch), so one
+         *  that can't be written into opens as well, and the only problems are
+         *  "gone" and "unknown". Needs Safelight 3.3.1. */
+        openKeptDirectory(token: string, options?: {
+            toRead?: boolean;
+        }): Promise<KeptDirectory>;
         /** Let a kept folder go once nothing of yours uses its token. */
         forgetKeptDirectory(token: string): Promise<void>;
         /** The absolute path behind a desktop folder handle, else null. */
@@ -4107,10 +4132,18 @@ export interface SafelightAPI {
          *  writes nothing there again. Resolves true once it is kept (already, or
          *  now); false with no project open, or in the browser build. Rejects when
          *  the copy fails, with the project open again as it was. A call made while
-         *  a project opens waits for it; calls made while one runs share it. It
-         *  can't be undone from here. A library source's catalogue is always kept
-         *  here. Needs Safelight 3.2.10. */
+         *  a project opens waits for it; calls made while one runs share it.
+         *  moveCatalogueToFolder takes it back. A library source's catalogue is
+         *  always kept here. Needs Safelight 3.2.10. */
         keepOnThisComputer(): Promise<boolean>;
+        /** Move the open project's catalogue, kept on this computer, back into its
+         *  folder with the ratings and edits made here. Safelight shows the person what
+         *  changed here and in the folder, asks whose change stays where both changed
+         *  the same thing, keeps both catalogues as they were, and opens the project on
+         *  the folder's. The project's offline copies go. Resolves true once it is
+         *  moved; false when the catalogue isn't kept here, they said no, or it couldn't
+         *  be moved, which Safelight tells them. Needs Safelight 3.3.1. */
+        moveCatalogueToFolder(): Promise<boolean>;
         /** Whether the open project's catalogue is kept on this computer. Needs
          *  Safelight 3.2.10. */
         isKeptOnThisComputer(): boolean;
@@ -4991,7 +5024,7 @@ export type LoadedPreview = Blob & {
 };
 
 /** What a background rebuild of a photo changed (see mergeRebuiltPhoto). */
-export type RebuiltChange = Partial<Pick<CatalogPhoto, "thumbnailBlob" | "thumbnailUrl" | "previewEdit" | "width" | "height" | "rotation" | "exif" | "decodeError" | "fileSize" | "mimeType" | "dateCreated" | "metadataPending" | "undatedBy" | "fileReading" | "fileRevision">>;
+export type RebuiltChange = Partial<Pick<CatalogPhoto, "thumbnailBlob" | "thumbnailUrl" | "previewEdit" | "width" | "height" | "rotation" | "exif" | "decodeError" | "fileSize" | "mimeType" | "dateCreated" | "metadataPending" | "undatedBy" | "fileReading" | "fileRevision" | "fileModified" | "fileHash">>;
 
 export interface CatalogState {
     photos: CatalogPhoto[];
@@ -5457,6 +5490,8 @@ export interface ProjectState {
     keptOnThisComputer: boolean;
     /** `api.project.keepOnThisComputer`. Needs Safelight 3.2.10. */
     keepOnThisComputer: () => Promise<boolean>;
+    /** `api.project.moveCatalogueToFolder`. Needs Safelight 3.3.1. */
+    moveCatalogueToFolder: () => Promise<boolean>;
     /** Whether the open project's folder isn't there (its drive is unplugged) and the
      *  project is open on the catalogue this computer keeps for it: every photo is
      *  marked `missing`, edits are saved as ever, and nothing on disk can be changed.
@@ -5540,12 +5575,14 @@ export interface NativeFsBridge {
     /** A folder's entries. A link is listed as what it points to, and a broken one
      *  as a folder whose own listing fails; a folder link back above `path`, or into
      *  the project folder `root` when given, is left out. With `withSizes`, `size` is
-     *  a file's size in bytes, when it could be read; without it the files aren't
-     *  stat'ed, which saves a round trip each on a network share. */
+     *  a file's size in bytes and `mtimeMs` when it was last written, when they could
+     *  be read; without it the files aren't stat'ed, which saves a round trip each on
+     *  a network share. */
     list(path: string, root?: string, withSizes?: boolean): Promise<{
         name: string;
         kind: "file" | "directory";
         size?: number;
+        mtimeMs?: number;
     }[]>;
     mkdir(path: string): Promise<void>;
     /** Resolve a separate .safelight working directory for a project folder, under
@@ -5560,6 +5597,15 @@ export interface NativeFsBridge {
      *  (or the app data dir) that hold a catalogue, ascending. Absent on older
      *  Electron builds — feature-detect. */
     externalCatalogVariants?(rootPath: string, baseOverride?: string | null): Promise<number[]>;
+    /** The catalogues this computer keeps for a project folder, under `baseOverride`
+     *  (or the app data dir). Needs Safelight 3.3.1. */
+    keptCatalogs?(baseOverride?: string | null): Promise<KeptCatalogEntry[]>;
+    /** Which folder is at `path` now, whatever its drive is called; null when there
+     *  is none. Needs Safelight 3.3.1. */
+    folderIdentity?(path: string): Promise<FolderIdentity | null>;
+    /** Where the folder `identity` names is mounted now, or null when no drive in
+     *  the computer holds it. Needs Safelight 3.3.1. */
+    findFolder?(identity: FolderIdentity): Promise<string | null>;
     /** The .safelight working directory of a library source's catalogue under the
      *  app's data dir, made if missing: one per `key` (the source and the library
      *  it shows), its folder named after `name`. Absent on older Electron builds —
@@ -5594,9 +5640,9 @@ export interface NativeFsBridge {
     } | null>;
     /** The folder `token` names for extension `id`, or why it can't be used.
      *  "unwritable" is not found for a Windows folder whose permissions refuse
-     *  writes (nothing is written to check). Rejects when the record of kept
-     *  folders can't be read just now. */
-    keptFolder?(id: string, token: string): Promise<{
+     *  writes (nothing is written to check), and never with `toRead`. Rejects when
+     *  the record of kept folders can't be read just now. */
+    keptFolder?(id: string, token: string, toRead: boolean): Promise<{
         path: string;
     } | {
         error: "unknown" | "gone" | "unwritable";
@@ -5632,6 +5678,28 @@ export interface NativeFsBridge {
     refreshProjectLock?(workingDir: string, token: string): Promise<boolean>;
     /** Give the lock back. Only the holder's token releases it. */
     releaseProjectLock?(workingDir: string, token: string): Promise<void>;
+}
+
+/** A folder told by the drive it is on and its file id there, so it is known under
+ *  another drive letter or mount name, and from a copy of it on another drive. */
+export interface FolderIdentity {
+    /** The volume's own id; null when it gives none, which leaves the folder unsure. */
+    volume: string | null;
+    file: string;
+    /** Its place on the volume, "/"-separated; "" for the root. */
+    path: string;
+}
+
+/** A catalogue this computer keeps for a project folder. */
+export interface KeptCatalogEntry {
+    /** Its .safelight working directory. */
+    dir: string;
+    /** Where the folder was last opened. */
+    path: string;
+    /** What the catalogue recorded of the folder, as read from disk. */
+    folder: unknown;
+    /** When it was marked as kept, in ms. */
+    markedAt: number;
 }
 
 /** The answer to NativeFsBridge.lockProject. `holder` says where the one holding

@@ -44,6 +44,7 @@ export function fakeApi({ language = "en", messages = {} as Messages } = {}) {
   const copied = new Set<string>();
   const elsewhere = { count: 0, bytes: 0 };
   const made: string[][] = [];
+  const sources: { id: string; name: string; extensionId: string; open: boolean }[] = [];
   /** How core's make and the person's answers come out. */
   const say = {
     confirm: true,
@@ -98,10 +99,16 @@ export function fakeApi({ language = "en", messages = {} as Messages } = {}) {
         project.setState({ keptOnThisComputer: true });
         return true;
       },
+      useKeptOnThisComputer: () => project((s) => s.keptOnThisComputer),
+      moveCatalogueToFolder: async () => {
+        project.setState({ keptOnThisComputer: false });
+        return true;
+      },
       isFolderAway: () => project.getState().folderAway,
       useFolderAway: () => project((s) => s.folderAway),
     },
     library: {
+      useSources: () => sources,
       isRawName: (name: string) => /\.nef$/i.test(name),
       offlineCopies: {
         make: async (ids: readonly string[], options: Parameters<typeof say.make>[1]) => {
@@ -139,6 +146,7 @@ export function fakeApi({ language = "en", messages = {} as Messages } = {}) {
     confirms,
     copied,
     elsewhere,
+    sources,
     made,
     say,
     project,
