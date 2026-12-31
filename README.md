@@ -40,6 +40,8 @@ Without the RAW:
 - Exports never use a copy. A photo whose RAW is away is skipped, and the export says so.
 - XMP sidecars aren't written beside the RAWs. **XMP Tools** writes one the next time you change the photo.
 
+When another app changes a RAW that has a copy, a new copy takes the old one's place once Safelight has read the RAW again: when you open the project with the drive there, or after **Re-import**. The panel shows it being made, and says so if it couldn't be.
+
 Only RAWs are copied. JPEGs, TIFFs and other photos show their preview while the drive is away.
 
 ## Languages

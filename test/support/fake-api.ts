@@ -42,6 +42,8 @@ export function fakeApi({ language = "en", messages = {} as Messages } = {}) {
   const filters = new Map<string, GridFilterContribution>();
   const confirms: { title: string; message: string; confirmLabel?: string }[] = [];
   const copied = new Set<string>();
+  /** Names whose copy was made before the RAW changed. */
+  const outdated = new Set<string>();
   const elsewhere = { count: 0, bytes: 0 };
   const made: string[][] = [];
   const sources: { id: string; name: string; extensionId: string; open: boolean }[] = [];
@@ -114,11 +116,15 @@ export function fakeApi({ language = "en", messages = {} as Messages } = {}) {
         make: async (ids: readonly string[], options: Parameters<typeof say.make>[1]) => {
           made.push([...ids]);
           const result = await say.make(ids, options);
-          for (const id of result.made) copied.add(id);
+          for (const id of result.made) {
+            copied.add(id);
+            outdated.delete(id);
+          }
           return result;
         },
         list: async () => ({
-          ids: catalog.getState().photos.flatMap((p) => (copied.has(p.filename) ? [p.id] : [])),
+          ids: catalog.getState().photos.flatMap((p) => (copied.has(p.filename) && !outdated.has(p.filename) ? [p.id] : [])),
+          outdated: catalog.getState().photos.flatMap((p) => (outdated.has(p.filename) ? [p.id] : [])),
           count: copied.size,
           bytes: copied.size * COPY_BYTES,
           elsewhere: { ...elsewhere },
@@ -145,6 +151,7 @@ export function fakeApi({ language = "en", messages = {} as Messages } = {}) {
     menu,
     confirms,
     copied,
+    outdated,
     elsewhere,
     sources,
     made,
@@ -153,6 +160,11 @@ export function fakeApi({ language = "en", messages = {} as Messages } = {}) {
     openProject(names: string[], { kept = true, away = false } = {}) {
       catalog.setState({ photos: names.map((n) => photoOf(n)), selectedIds: new Set() });
       project.setState({ root: {}, name: "Shoot", keptOnThisComputer: kept, folderAway: away });
+    },
+    /** Another program saves over a RAW, and Safelight reads it again. */
+    resave: (name: string, fileRevision: string) => {
+      if (copied.has(name)) outdated.add(name);
+      catalog.setState((s) => ({ photos: s.photos.map((p) => (p.filename === name ? { ...p, fileRevision } : p)) }));
     },
     addVirtualCopy: (name: string) => catalog.setState((s) => ({ photos: [...s.photos, photoOf(name, name)] })),
     removePhoto: (id: string) => catalog.setState((s) => ({ photos: s.photos.filter((p) => p.id !== id) })),

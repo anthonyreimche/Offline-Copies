@@ -2,13 +2,18 @@
 //
 // What the panel and the grid menu act through: which photos have a copy, making
 // and removing copies, and the grid filter that shows only photos with one. Core
-// makes and keeps the copies (api.library.offlineCopies).
+// makes and keeps the copies (api.library.offlineCopies). A copy of a RAW another
+// program has changed since is made again by itself.
 
 import type { CatalogPhoto, SafelightAPI } from "./safelight";
 import { copiesEstimate, sizeText } from "./size";
 
 export const EXTENSION_ID = "offline-copies";
 export const FILTER_ID = `${EXTENSION_ID}.only`;
+
+/** How many changed RAWs are copied before their old copies go: until then both
+ *  take room. */
+const RENEWED_AT_ONCE = 8;
 
 export type CopyList = Awaited<ReturnType<SafelightAPI["library"]["offlineCopies"]["list"]>>;
 
@@ -53,6 +58,8 @@ export function createCopies(api: SafelightAPI): Copies {
   let state: CopiesState = { list: null, run: null, only: false, note: null };
   let withCopy = new Set<string>();
   let running: AbortController | null = null;
+  /** The changed RAWs a new copy was tried of, each by its id and its contents. */
+  const renewed = new Set<string>();
   let counted = 0;
   let disposed = false;
   const listeners = new Set<() => void>();
@@ -92,6 +99,7 @@ export function createCopies(api: SafelightAPI): Copies {
       if (withCopy.size === 0) setOnly(false);
       else filterGrid();
     }
+    renew();
   };
 
   const raws = (): CatalogPhoto[] => useCatalogStore.getState().photos.filter((photo) => isRawName(photo.filename));
@@ -120,19 +128,72 @@ export function createCopies(api: SafelightAPI): Copies {
     return failed.length > 0 ? t("{count} photos couldn't be copied.", { count: failed.length }) : null;
   };
 
+  /** Copy the photos `ids`, `atOnce` at a time. */
+  const copy = async (ids: readonly string[], atOnce = ids.length) => {
+    const run = new AbortController();
+    const { root } = useProjectStore.getState();
+    const goesOn = () => !run.signal.aborted && useProjectStore.getState().root === root;
+    running = run;
+    set({ note: null });
+    try {
+      if (!(await keptHere())) return;
+      set({ run: { done: 0, total: ids.length } });
+      const made: { failed: string[]; full: boolean } = { failed: [], full: false };
+      for (let at = 0; at < ids.length && goesOn() && !made.full; at += atOnce) {
+        const some = ids.slice(at, at + atOnce);
+        const { failed, full } = await offlineCopies.make(some, {
+          signal: run.signal,
+          onProgress: (done, total) => set({ run: { done: at + done, total: ids.length - some.length + total } }),
+        });
+        made.failed.push(...failed);
+        made.full = full;
+      }
+      set({ note: outcome(made) });
+    } catch (error) {
+      console.error("[offline-copies] making copies failed:", error);
+      set({ note: t("The copies couldn't be made.") });
+    } finally {
+      running = null;
+      set({ run: null });
+      await count();
+    }
+  };
+
+  /** Make new copies of the RAWs that changed since theirs were made, trying once
+   *  for each change. */
+  const renew = () => {
+    if (running || disposed || api.project.isFolderAway() || !api.project.isKeptOnThisComputer()) return;
+    const outdated = new Set(state.list?.outdated);
+    const due = raws().flatMap(({ id, fileRevision }) => {
+      const change = `${id} ${fileRevision}`;
+      if (!outdated.has(id) || renewed.has(change)) return [];
+      renewed.add(change);
+      return [id];
+    });
+    if (due.length > 0) void copy(due, RENEWED_AT_ONCE);
+  };
+
   let shownProject = useProjectStore.getState().root;
   let shownCount = useCatalogStore.getState().photos.length;
   const unsubscribe = [
     useProjectStore.subscribe((now, before) => {
-      if (now.root === before.root && now.opening === before.opening) return;
+      if (now.root === before.root && now.opening === before.opening && now.folderAway === before.folderAway) return;
       if (now.root !== shownProject && !now.opening) {
         shownProject = now.root;
+        renewed.clear();
         if (!running) set({ note: null });
       }
       if (!now.opening) void count();
     }),
-    useCatalogStore.subscribe(({ photos }) => {
-      if (photos.length === shownCount) return;
+    useCatalogStore.subscribe(({ photos }, { photos: before }) => {
+      const copyChanged = () =>
+        photos.some(
+          (photo, i) =>
+            photo !== before[i] &&
+            photo.fileRevision !== before[i].fileRevision &&
+            (withCopy.has(photo.id) || state.list?.outdated.includes(photo.id)),
+        );
+      if (photos.length === shownCount && !copyChanged()) return;
       shownCount = photos.length;
       if (!useProjectStore.getState().opening) void count();
     }),
@@ -154,25 +215,7 @@ export function createCopies(api: SafelightAPI): Copies {
       if (running) return;
       const wanted = lacking(ids);
       if (wanted.length === 0) return;
-      const run = new AbortController();
-      running = run;
-      set({ note: null });
-      try {
-        if (!(await keptHere())) return;
-        set({ run: { done: 0, total: wanted.length } });
-        const made = await offlineCopies.make(wanted, {
-          signal: run.signal,
-          onProgress: (done, total) => set({ run: { done, total } }),
-        });
-        set({ note: outcome(made) });
-      } catch (error) {
-        console.error("[offline-copies] making copies failed:", error);
-        set({ note: t("The copies couldn't be made.") });
-      } finally {
-        running = null;
-        set({ run: null });
-        await count();
-      }
+      await copy(wanted);
     },
 
     stop: () => running?.abort(),

@@ -1,7 +1,7 @@
 {
   "name": "safelight-offline-copies",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Offline Copies extension for Safelight: small copies of RAWs, to edit while their drive is unplugged.",
   "license": "GPL-3.0-or-later",
   "type": "module",

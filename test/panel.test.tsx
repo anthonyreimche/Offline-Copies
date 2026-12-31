@@ -165,6 +165,113 @@ describe("the panel", () => {
   });
 });
 
+describe("a RAW that another program changed", () => {
+  const withCopies = (r: Rig) => {
+    r.openProject(["a.NEF", "b.NEF"]);
+    r.copied.add("a.NEF").add("b.NEF");
+  };
+  const resave = async (rig: Rig, name: string, revision: string) => {
+    await act(async () => rig.resave(name, revision));
+    await flush();
+  };
+
+  it("gets a new copy once it is read again, without asking, and only it does", async () => {
+    const rig = await setup(withCopies);
+    await resave(rig, "a.NEF", "1.a");
+    expect(rig.made).toEqual([["a.NEF"]]);
+    expect(rig.confirms).toEqual([]);
+    expect(button(/^With a copy/).textContent).toBe("With a copy 2 of 2");
+    await resave(rig, "a.NEF", "2.b");
+    expect(rig.made).toEqual([["a.NEF"], ["a.NEF"]]);
+  });
+
+  it("gets one as its project opens, when it changed while closed", async () => {
+    const rig = await setup((r) => {
+      withCopies(r);
+      r.outdated.add("b.NEF");
+    });
+    expect(rig.made).toEqual([["b.NEF"]]);
+  });
+
+  it("gets none when it had none", async () => {
+    const rig = await setup((r) => r.openProject(["a.NEF"]));
+    await resave(rig, "a.NEF", "1.a");
+    expect(rig.made).toEqual([]);
+  });
+
+  it("is said to have none where a new one couldn't be made, and isn't tried again until it changes", async () => {
+    const rig = await setup(withCopies);
+    rig.say.make = async (ids) => ({ made: [], failed: [...ids], notRaw: [], full: false });
+    await resave(rig, "a.NEF", "1.a");
+    expect(button(/^With a copy/).textContent).toBe("With a copy 1 of 2");
+    expect(screen.getByText("1 photos couldn't be copied.")).toBeTruthy();
+    await act(async () => rig.removePhoto("b.NEF"));
+    await flush();
+    expect(rig.made).toHaveLength(1);
+    await resave(rig, "a.NEF", "2.b");
+    expect(rig.made).toHaveLength(2);
+  });
+
+  it("waits for the folder while it is away", async () => {
+    const rig = await setup((r) => {
+      withCopies(r);
+      r.outdated.add("a.NEF");
+      r.project.setState({ folderAway: true });
+    });
+    expect(rig.made).toEqual([]);
+    await act(async () => rig.project.setState({ folderAway: false }));
+    await flush();
+    expect(rig.made).toEqual([["a.NEF"]]);
+  });
+
+  it("waits for the copies under way", async () => {
+    let end = () => {};
+    const rig = await setup((r) => {
+      r.openProject(["a.NEF", "b.NEF"]);
+      r.copied.add("a.NEF");
+      r.say.make = (ids) => new Promise((resolve) => (end = () => resolve({ made: [...ids], failed: [], notRaw: [], full: false })));
+    });
+    await press("Copy all photos");
+    await resave(rig, "a.NEF", "1.a");
+    expect(rig.made).toEqual([["b.NEF"]]);
+    end();
+    await flush();
+    expect(rig.made).toEqual([["b.NEF"], ["a.NEF"]]);
+  });
+
+  it("leaves the rest for when its project is open again once another is opened", async () => {
+    const names = Array.from({ length: 9 }, (_, i) => `p${i}.NEF`);
+    const outdate = (r: Rig) => {
+      for (const name of names) r.copied.add(name) && r.outdated.add(name);
+      r.openProject(names);
+    };
+    let end = () => {};
+    const rig = await setup((r) => {
+      outdate(r);
+      r.say.make = (ids) => new Promise((resolve) => (end = () => resolve({ made: [...ids], failed: [], notRaw: [], full: false })));
+    });
+    await act(async () => rig.openProject(["other.NEF"]));
+    end();
+    await flush();
+    expect(rig.made).toHaveLength(1);
+    await act(async () => outdate(rig));
+    await flush();
+    expect(rig.made).toHaveLength(2);
+    expect(rig.made[1]).toEqual(names.slice(0, 8));
+  });
+
+  it("is copied a few at a time with others, so the old copies don't all wait on the disk beside the new", async () => {
+    const names = Array.from({ length: 20 }, (_, i) => `p${i}.NEF`);
+    const rig = await setup((r) => {
+      r.openProject(names);
+      for (const name of names) r.copied.add(name) && r.outdated.add(name);
+    });
+    await flush();
+    expect(rig.made.map((ids) => ids.length)).toEqual([8, 8, 4]);
+    expect(rig.made.flat()).toEqual(names);
+  });
+});
+
 describe("keeping the catalogue on this computer", () => {
   it("asks before the first copy, saying what it changes, and makes nothing on Cancel", async () => {
     const rig = await setup((r) => {
