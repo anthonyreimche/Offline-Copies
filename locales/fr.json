@@ -1,0 +1,53 @@
+{
+  "Offline Copies": "Copies hors ligne",
+  "Make offline copies": "Créer des copies hors ligne",
+  "Remove offline copies": "Supprimer les copies hors ligne",
+  "This project": "Ce projet",
+  "Remove all": "Tout supprimer",
+  "Remove every offline copy of this project": "Supprimer toutes les copies hors ligne de ce projet",
+  "Offline copies": "Copies hors ligne",
+  "With a copy": "Avec une copie",
+  "{copied} of {total}": "{copied} sur {total}",
+  "Show every photo": "Afficher toutes les photos",
+  "Show only the photos that have a copy": "Afficher uniquement les photos qui ont une copie",
+  "{size} on this computer": "{size} sur cet ordinateur",
+  "Making copies": "Création des copies",
+  "{done} of {total}": "{done} sur {total}",
+  "Stop": "Arrêter",
+  "Stop after the photos being copied. The copies made so far are kept.": "Arrêter après les photos en cours de copie. Les copies déjà créées sont conservées.",
+  "Copy selected photos": "Copier les photos sélectionnées",
+  "Copy all photos": "Copier toutes les photos",
+  "Every RAW here has a copy.": "Tous les RAW ont ici une copie.",
+  "Keeps a small copy of {count} photos on this computer, about {size}. Develop uses it while the drive is unplugged.": {
+    "one": "Conserve une petite copie de {count} photo sur cet ordinateur, environ {size}. Développement l'utilise quand le disque est débranché.",
+    "other": "Conserve une petite copie de {count} photos sur cet ordinateur, environ {size}. Développement l'utilise quand le disque est débranché."
+  },
+  "The project's folder isn't there. Connect its drive to make copies.": "Le dossier du projet n'est pas là. Branchez son disque pour créer des copies.",
+  "Other projects": "Autres projets",
+  "Remove everything": "Tout effacer",
+  "Remove the offline copies of every project": "Supprimer les copies hors ligne de tous les projets",
+  "{count} copies, {size}": {
+    "one": "{count} copie, {size}",
+    "other": "{count} copies, {size}"
+  },
+  "Keep this project's catalogue on this computer?": "Conserver le catalogue de ce projet sur cet ordinateur ?",
+  "The catalogue holds your ratings and edits, and it is in the folder with the photos, so it goes away with the drive. To open “{name}” without the drive, Safelight needs to keep the catalogue on this computer from now on. The photos stay where they are. Ratings and edits you make here are no longer saved in the folder, so another computer that opens it won't see them. You can't switch back later.": "Le catalogue contient vos notes et vos retouches. Il se trouve dans le dossier des photos et part donc avec le disque. Pour ouvrir « {name} » sans le disque, Safelight doit désormais conserver le catalogue sur cet ordinateur. Les photos restent où elles sont. Les notes et retouches faites ici ne sont plus enregistrées dans le dossier : un autre ordinateur qui l'ouvre ne les verra pas. Vous ne pourrez pas revenir en arrière.",
+  "Keep it here and make copies": "Le conserver ici et créer les copies",
+  "The disk is full. The copies made so far are kept.": "Le disque est plein. Les copies déjà créées sont conservées.",
+  "{count} photos couldn't be copied.": {
+    "one": "{count} photo n'a pas pu être copiée.",
+    "other": "{count} photos n'ont pas pu être copiées."
+  },
+  "The copies couldn't be made.": "Les copies n'ont pas pu être créées.",
+  "Remove this project's offline copies?": "Supprimer les copies hors ligne de ce projet ?",
+  "Removes {count} copies and frees {size}. Your photos, ratings and edits stay. Without the copies, these photos can only be edited while their folder is there.": {
+    "one": "Supprime {count} copie et libère {size}. Vos photos, notes et retouches sont conservées. Sans la copie, cette photo ne peut être retouchée que si son dossier est là.",
+    "other": "Supprime {count} copies et libère {size}. Vos photos, notes et retouches sont conservées. Sans les copies, ces photos ne peuvent être retouchées que si leur dossier est là."
+  },
+  "Remove every project's offline copies?": "Supprimer les copies hors ligne de tous les projets ?",
+  "Removes {count} copies of all your projects, this one included, and frees {size}. Your photos, ratings and edits stay.": {
+    "one": "Supprime {count} copie de tous vos projets, celui-ci compris, et libère {size}. Vos photos, notes et retouches sont conservées.",
+    "other": "Supprime {count} copies de tous vos projets, celui-ci compris, et libère {size}. Vos photos, notes et retouches sont conservées."
+  },
+  "Remove copies": "Supprimer les copies"
+}

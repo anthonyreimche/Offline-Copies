@@ -1,0 +1,22 @@
+{
+  "{count} photos couldn't be copied.": {
+    "one": "{count} photo couldn't be copied.",
+    "other": "{count} photos couldn't be copied."
+  },
+  "Keeps a small copy of {count} photos on this computer, about {size}. Develop uses it while the drive is unplugged.": {
+    "one": "Keeps a small copy of {count} photo on this computer, about {size}. Develop uses it while the drive is unplugged.",
+    "other": "Keeps a small copy of {count} photos on this computer, about {size}. Develop uses it while the drive is unplugged."
+  },
+  "Removes {count} copies and frees {size}. Your photos, ratings and edits stay. Without the copies, these photos can only be edited while their folder is there.": {
+    "one": "Removes {count} copy and frees {size}. Your photos, ratings and edits stay. Without the copy, this photo can only be edited while its folder is there.",
+    "other": "Removes {count} copies and frees {size}. Your photos, ratings and edits stay. Without the copies, these photos can only be edited while their folder is there."
+  },
+  "Removes {count} copies of all your projects, this one included, and frees {size}. Your photos, ratings and edits stay.": {
+    "one": "Removes {count} copy of all your projects, this one included, and frees {size}. Your photos, ratings and edits stay.",
+    "other": "Removes {count} copies of all your projects, this one included, and frees {size}. Your photos, ratings and edits stay."
+  },
+  "{count} copies, {size}": {
+    "one": "{count} copy, {size}",
+    "other": "{count} copies, {size}"
+  }
+}
