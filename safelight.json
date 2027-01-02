@@ -3,6 +3,7 @@
   "name": "Offline Copies",
   "version": "1.1.1",
   "description": "Keep editing when the drive with your RAWs is unplugged. Pick photos and Safelight keeps a small copy of each on this computer. Develop works from the copies while the drive is away, and your edits are on the RAWs when it's back. Exports always use the RAW. The panel shows the disk space the copies take and removes them in one step.",
+  "icon": "https://cdn.jsdelivr.net/gh/anthonyreimche/Offline-Copies@main/media/icon.jpg",
   "author": "Anthony Reimche",
   "main": "dist/index.js",
   "license": "GPL-3.0-or-later",
