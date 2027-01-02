@@ -12,6 +12,8 @@ Open the **Offline Copies** panel in the Library.
 
 The panel shows how many RAWs have a copy and the space the copies take. Click **With a copy** to show only those photos in the grid. **Remove all** removes the project's copies in one step, and **Remove everything** those of all your projects. Your photos and edits stay. Preferences ▸ Previews removes them too, even after this extension is uninstalled.
 
+![Three castle photos are picked and copied for editing without their drive; With a copy then shows only the four photos that have one.](media/clip-copies.webp)
+
 ## The catalogue moves to this computer
 
 A project's catalogue, which holds its ratings and edits, is normally in the folder with the photos, so it goes away with the drive. Before the first copy, Offline Copies asks to keep the catalogue on this computer from then on.
